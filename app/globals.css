@@ -1,75 +1,206 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: "DM Sans Variable", sans-serif;
+  --font-heading: "Domine Variable", Georgia, serif;
+  --color-background: #fcf9f1;
+  --color-foreground: #343722;
+  --color-white: #fffdf7;
+  --color-slate-50: #f8f4eb;
+  --color-slate-100: #f1ebdf;
+  --color-slate-200: #ded6c7;
+  --color-slate-300: #bfb39f;
+  --color-slate-400: #776956;
+  --color-slate-500: #70634f;
+  --color-slate-600: #625743;
+  --color-slate-700: #514a38;
+  --color-slate-800: #42432d;
+  --color-slate-900: var(--color-foreground);
+  --color-parchment: #eee8da;
+  --color-item: #fffef9;
+  --color-quantity: #716957;
+  --color-completed: #eae7df;
+  --color-sage: #e4e8d5;
+  --color-rose-50: var(--color-background);
+  --color-rose-100: var(--color-parchment);
+  --color-rose-200: #ecc4bd;
+  --color-rose-400: #c75048;
+  --color-rose-500: #b63232;
+  --color-rose-600: #a22b2b;
+  --color-rose-700: #922522;
+  --radius-2xl: 0.875rem;
+  --radius-3xl: 1rem;
+  --shadow-sm: 0 1px 2px #34372209;
+  --shadow-lg: 0 3px 10px #34372212;
+  --shadow-xl: 0 4px 14px #34372214;
+}
+
 :root {
-  --background: #fff7ed;
-  --foreground: #0f172a;
-  --accent-rose: #fb7185;
-  --accent-amber: #fbbf24;
-  --card: rgba(255, 255, 255, 0.86);
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0d0f1a;
-    --foreground: #f8fafc;
-    --card: rgba(16, 18, 27, 0.92);
-  }
+  --nav-space: 0px;
+  scroll-padding-bottom: calc(var(--nav-space) + var(--keyboard, 0px));
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
-  min-height: 100vh;
-  letter-spacing: -0.01em;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    calc(var(--nav-space) + var(--keyboard, 0px)) env(safe-area-inset-left);
+}
+
+h1, h2, h3, .cookbook-title {
+  font-family: var(--font-heading);
+  letter-spacing: -0.015em;
 }
 
 ::selection {
-  background: var(--accent-rose);
-  color: #fff7ed;
+  background: var(--color-rose-500);
+  color: var(--color-white);
 }
 
-@keyframes shopping-quantity-highlight {
-  0%,
-  35% {
-    background-color: #fef3c7;
-    border-color: #f59e0b;
-    color: #92400e;
-    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18);
+.cookbook-header, .cookbook-header button, .cookbook-nav, .cookbook-nav a {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+
+.cookbook-header {
+  justify-content: space-between;
+  padding-block: 0.25rem;
+  border-bottom: 1px solid var(--color-slate-200);
+  font-size: 0.9375rem;
+}
+
+.cookbook-title {
+  color: var(--color-rose-500);
+  font-size: clamp(1rem, 4.6vw, 1.25rem);
+}
+
+.cookbook-header button, .cookbook-header a {
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+
+.cookbook-header svg {
+  width: 1.375rem;
+  height: 1.375rem;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.active-list {
+  min-width: 0;
+  max-width: 35%;
+}
+
+.cookbook-nav {
+  color: var(--color-slate-500);
+  gap: 1.5rem;
+}
+
+.cookbook-nav a[aria-current], .cookbook-nav a:hover {
+  color: var(--color-rose-500);
+  box-shadow: inset 0 -2px currentColor;
+}
+
+.cookbook-menu {
+  margin: auto;
+  background: var(--color-white);
+  color: var(--color-foreground);
+  width: min(24rem, 90vw);
+  max-height: calc(90dvh - var(--keyboard, 0px));
+  border-radius: var(--radius-2xl);
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+  font-weight: 400;
+}
+
+.cookbook-menu::backdrop {
+  background: #29291766;
+}
+
+.cookbook-menu a, .cookbook-menu button {
+  justify-content: center;
+  display: flex;
+  align-items: center;
+}
+
+.cookbook-header :focus-visible {
+  outline: 2px solid var(--color-rose-500);
+  outline-offset: -2px;
+}
+
+@media (width < 48rem) {
+  :root {
+    --nav-space: calc(5rem + env(safe-area-inset-bottom));
   }
-  100% {
-    background-color: #fff;
-    border-color: #cbd5e1;
-    color: #475569;
-    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0);
+
+  .active-list {
+    max-width: 70%;
+  }
+
+  .cookbook-nav {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 30;
+    height: var(--nav-space);
+    padding: 12px max(12px, env(safe-area-inset-right))
+      calc(6px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    background: var(--color-white);
+    gap: 6px;
+    font-size: 0.8125rem;
+  }
+
+  .cookbook-nav::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 6px;
+    background:
+      repeating-linear-gradient(90deg, #b6323266 0 6px, transparent 6px 12px),
+      linear-gradient(#b6323266 50%, transparent 50%);
+  }
+
+  .cookbook-nav a {
+    flex: 1;
+    height: 100%;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.25rem;
+    border-radius: 10px;
+  }
+
+  .cookbook-nav a[aria-current], .cookbook-nav a:hover {
+    box-shadow: none;
+    color: var(--color-foreground);
+  }
+
+  .cookbook-nav a[aria-current] {
+    background: var(--color-parchment);
+    font-weight: 700;
+  }
+
+  :root:has(input:focus, textarea:focus, [contenteditable=true]:focus) .cookbook-nav {
+    bottom: var(--keyboard, 0px);
   }
 }
 
+[data-item-highlight-key] button:focus-visible {
+  outline: 2px solid var(--color-foreground);
+  outline-offset: -2px;
+}
+
+@keyframes shopping-highlight {
+  0%, 35% {
+    background-color: var(--color-sage);
+  }
+}
+
+.shopping-item-highlight,
 .shopping-quantity-highlight {
-  animation: shopping-quantity-highlight 2s ease-out;
-}
-
-@keyframes shopping-item-highlight {
-  0%,
-  35% {
-    background-color: #fef3c7;
-    border-color: #f59e0b;
-    box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.18);
-  }
-  100% {
-    background-color: rgba(255, 255, 255, 0.86);
-    border-color: #e0f2fe;
-    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0);
-  }
-}
-
-.shopping-item-highlight {
-  animation: shopping-item-highlight 2s ease-out;
+  animation: shopping-highlight 2s ease-out;
 }

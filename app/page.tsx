@@ -356,7 +356,6 @@ export default function HomePage() {
   const missingIngredients = showRequiredErrors && shoppingIngredients(
     parseRecipeIngredients(form.ingredients, form.originalIngredients)
   ).length === 0;
-  const [isSyncing, setIsSyncing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [favoriteUpdatingId, setFavoriteUpdatingId] = useState<string | null>(
     null
@@ -576,13 +575,7 @@ export default function HomePage() {
     ) => {
       const { background = false, suppressNotifications = false } = options;
       if (!isAuthenticated || !isClientOnline) {
-        if (!background) {
-          setIsSyncing(false);
-        }
         return;
-      }
-      if (!background) {
-        setIsSyncing(true);
       }
       try {
         const response = await fetch("/api/recipes", { cache: "no-store" });
@@ -657,10 +650,6 @@ export default function HomePage() {
         if (!background) {
           showToast("Unable to load your saved recipes.", "error");
           setRecipesLoaded(true);
-        }
-      } finally {
-        if (!background) {
-          setIsSyncing(false);
         }
       }
     },
@@ -861,7 +850,6 @@ export default function HomePage() {
           if (Array.isArray(parsed)) {
             setRecipes(normalizeRecipeList(parsed as StoredRecipe[]));
             setGuestLibraryLoaded(true);
-            setIsSyncing(false);
             setRecipesLoaded(true);
             recipeUpdateLedgerRef.current.clear();
             hasPrimedRecipeLedgerRef.current = false;
@@ -872,7 +860,6 @@ export default function HomePage() {
         console.error("Failed to load local recipes", error);
       }
       setRecipes(starterRecipes);
-      setIsSyncing(false);
       setGuestLibraryLoaded(true);
       setRecipesLoaded(true);
       recipeUpdateLedgerRef.current.clear();
@@ -2072,8 +2059,8 @@ export default function HomePage() {
   );
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-amber-50 via-rose-50 to-white px-4 py-12 text-slate-900">
-      <main className="mx-auto flex w-full max-w-5xl flex-col gap-10">
+    <div className="min-h-dvh px-4 pb-6 pt-2 text-slate-900">
+      <main className="mx-auto flex w-full max-w-5xl flex-col gap-4">
         <AppNav />
 
         <dialog
@@ -2083,7 +2070,7 @@ export default function HomePage() {
             event.preventDefault();
             if (!isSaving) resetFormState();
           }}
-          className="m-auto max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1.5rem)] max-w-5xl overflow-y-auto overscroll-contain rounded-3xl bg-white text-slate-900 shadow-2xl backdrop:bg-slate-900/40"
+          className="m-auto max-h-[calc(100dvh-1.5rem-var(--keyboard,0px))] w-[calc(100%-1.5rem)] max-w-5xl overflow-y-auto overscroll-contain rounded-3xl bg-white text-slate-900 shadow-2xl backdrop:bg-slate-900/40"
         >
           <form onSubmit={handleSubmit} className="px-4 py-3 sm:p-6">
             <div className="flex items-center justify-between gap-4">
@@ -2231,7 +2218,7 @@ export default function HomePage() {
               <button
                 type="submit"
                 disabled={isSaving}
-                className="inline-flex flex-1 items-center justify-center rounded-2xl bg-gradient-to-r from-rose-500 to-amber-400 px-6 py-3 text-base font-semibold text-white shadow-lg shadow-rose-200/70 transition hover:scale-[1.01] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500 disabled:cursor-not-allowed disabled:opacity-70"
+                className="inline-flex flex-1 items-center justify-center rounded-2xl bg-rose-500 px-6 py-3 text-base font-semibold text-white shadow-lg shadow-rose-200/70 transition hover:scale-[1.01] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500 disabled:cursor-not-allowed disabled:opacity-70"
               >
                 {isSaving
                   ? editingRecipeId
@@ -2254,16 +2241,16 @@ export default function HomePage() {
         </dialog>
 
         <section className="mt-2">
-          <div className="rounded-3xl border border-white/70 bg-white/85 p-4 shadow-xl shadow-slate-200/70 backdrop-blur sm:p-8">
+          <div className="py-2">
             <div className="flex flex-col gap-3">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex min-w-0 flex-col gap-1">
                   <h2 className="text-base font-semibold text-slate-900 min-[360px]:text-xl min-[410px]:text-2xl">
                     Recipe library
                   </h2>
-                  {(isSyncing || showRecipeSkeletons) && (
+                  {showRecipeSkeletons && (
                     <span role="status" className="text-sm font-medium text-slate-500">
-                      {isSyncing ? "Syncing…" : "Loading recipes…"}
+                      Loading recipes…
                     </span>
                   )}
                 </div>
@@ -2271,7 +2258,7 @@ export default function HomePage() {
                   type="button"
                   aria-haspopup="dialog"
                   onClick={() => setIsAddingRecipe(true)}
-                  className="shrink-0 rounded-xl bg-slate-900 px-2 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-700"
+                  className="min-h-11 shrink-0 rounded-lg bg-rose-500 px-3 text-sm font-semibold text-white transition hover:bg-slate-700"
                 >
                   + Add recipe
                 </button>
@@ -2704,7 +2691,7 @@ export default function HomePage() {
         </section>
       </main>
       {pantryConflictModal && (
-        <div className="fixed inset-0 z-60 flex items-center justify-center px-4 py-8">
+        <div className="fixed inset-0 z-60 flex overflow-y-auto items-center-safe justify-center px-4 py-8">
           <div
             className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm"
             aria-hidden="true"
@@ -2836,7 +2823,7 @@ export default function HomePage() {
         </div>
       )}
       {pendingDeletionRecipe && (
-        <div className="fixed inset-0 z-60 flex items-center justify-center px-4 py-8">
+        <div className="fixed inset-0 z-60 flex overflow-y-auto items-center-safe justify-center px-4 py-8">
           <div
             className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm"
             aria-hidden="true"

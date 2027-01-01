@@ -767,12 +767,8 @@ export default function ShoppingListPage() {
       dragHandleProps: SortableRenderProps["dragHandleProps"] = null,
       isDragging = false
     ) => {
-      const cardClasses = `flex select-none items-center gap-1 rounded-xl border px-1.5 py-1 sm:gap-2 sm:px-3 text-sm shadow-sm transition-all duration-300 ease-out ${
-        isDragging
-          ? "border-rose-200 bg-rose-50/90 opacity-80 ring-2 ring-rose-100"
-          : isCrossed
-          ? "border-slate-100 bg-white/80 opacity-70"
-          : "border-sky-100 bg-gradient-to-br from-white via-sky-50/80 to-white hover:shadow-md"
+      const cardClasses = `flex select-none items-center gap-1 rounded-xl border border-slate-200 px-1.5 py-1 sm:gap-2 sm:px-3 text-sm ${
+        isDragging ? "bg-parchment opacity-80" : isCrossed ? "bg-completed" : "bg-item"
       }`;
       const resolvedHandleProps = (() => {
         if (!dragHandleProps) {
@@ -790,7 +786,7 @@ export default function ShoppingListPage() {
       return (
         <>
           <div
-            className={`pointer-events-none absolute inset-0 flex select-none items-center rounded-[32px] bg-gradient-to-r from-emerald-50 via-white to-rose-50 px-5 transition-opacity ${
+            className={`pointer-events-none absolute inset-0 flex select-none items-center rounded-[32px] bg-parchment px-5 transition-opacity ${
               swipeBackdropVisible ? "opacity-100" : "opacity-0"
             }`}
           >
@@ -829,8 +825,8 @@ export default function ShoppingListPage() {
               }
               className={`flex size-7 shrink-0 items-center justify-center rounded-full border-2 sm:size-9 text-lg font-semibold transition ${
                 isCrossed
-                  ? "border-emerald-300 bg-emerald-50 text-emerald-600"
-                  : "border-slate-300 bg-white text-slate-300 hover:border-emerald-300 hover:text-emerald-500"
+                  ? "border-quantity bg-completed text-quantity"
+                  : "border-slate-300 bg-item text-slate-300 hover:border-foreground hover:text-foreground"
               }`}
             >
               <span className={isCrossed ? "opacity-100" : "opacity-0"}>✓</span>
@@ -854,7 +850,7 @@ export default function ShoppingListPage() {
                   if (expandedLabel === layoutKey) setExpandedLabel(null);
                   else if (label.scrollWidth > label.clientWidth) setExpandedLabel(layoutKey);
                 }}
-                className={`min-w-0 flex-1 text-left text-sm font-semibold ${expandedLabel === layoutKey ? "break-words" : "truncate"} ${isCrossed ? "text-slate-400 line-through" : "text-slate-900"}`}
+                className={`min-w-0 flex-1 text-left text-sm font-semibold ${expandedLabel === layoutKey ? "break-words" : "truncate"} ${isCrossed ? "text-quantity line-through" : "text-slate-900"}`}
               >
                 {item.label}
               </button>
@@ -870,7 +866,7 @@ export default function ShoppingListPage() {
                 <button
                   type="button"
                   aria-label={`Reorder ${item.label}`}
-                  className="h-10 w-6 sm:w-7 rounded-full text-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
+                  className="h-10 w-6 sm:w-7 rounded-full text-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-700"
                   {...resolvedHandleProps}
                 >
                   ⠿
@@ -981,7 +977,7 @@ export default function ShoppingListPage() {
             <button
               type="button"
               onClick={() => setShowCompleted((prev) => !prev)}
-              className="flex w-full items-center justify-between rounded-2xl border border-slate-100 bg-white/80 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.3em] text-slate-500 transition hover:border-slate-200"
+              className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-parchment px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.3em] text-slate-500 transition hover:border-slate-200"
             >
               <span>
                 {showCompleted ? "Hide" : "Show"} completed (
@@ -1002,11 +998,11 @@ export default function ShoppingListPage() {
   })();
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-sky-50 to-white px-3 pb-6 text-slate-900 sm:px-4">
+    <div className="min-h-dvh px-3 pb-6 text-slate-900 sm:px-4">
       <main className="mx-auto flex w-full max-w-5xl flex-col gap-2 pt-2 sm:gap-3 sm:pt-4">
-        <div className="flex h-[calc(100dvh-1rem)] min-h-[22rem] flex-col gap-2 sm:gap-3">
-          <AppNav className="!p-3" />
-          <header id="shopping-list" className="scroll-mt-24 rounded-2xl border border-white/60 bg-white/85 px-3 py-2 shadow-sm backdrop-blur">
+        <div className="flex h-[calc(100dvh-1rem-var(--nav-space)-var(--keyboard,0px))] min-h-[22rem] flex-col gap-2 sm:gap-3">
+          <AppNav />
+          <header id="shopping-list" className="scroll-mt-24 border-b border-slate-200 px-3 py-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h1 className="text-lg font-semibold text-slate-900 sm:text-2xl">
@@ -1024,14 +1020,14 @@ export default function ShoppingListPage() {
                   type="button"
                   onClick={handleRequestClear}
                   disabled={clearButtonDisabled}
-                  className="inline-flex items-center justify-center rounded-2xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-slate-900/25 transition disabled:cursor-not-allowed disabled:bg-slate-400"
+                  className="inline-flex items-center justify-center min-h-11 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:bg-slate-400"
                 >
-                  {isSyncing ? "Syncing…" : "Clear list"}
+                  Clear list
                 </button>
               </div>
             </div>
           </header>
-          <section className="min-h-0 flex-1 rounded-3xl border border-white/70 bg-white/90 p-2 max-[359px]:px-1 shadow-xl shadow-slate-200/70 backdrop-blur sm:p-4">
+          <section className="min-h-0 flex-1 py-2">
               <div className="flex h-full min-h-0 flex-col">
                 <form onSubmit={handleQuickAddSubmit}>
                   <div className="flex gap-2">
@@ -1047,7 +1043,7 @@ export default function ShoppingListPage() {
                     <button
                       type="submit"
                       disabled={!quickAddDraft.trim() || !activeOwnerId || isSyncing}
-                      className="shrink-0 rounded-2xl bg-slate-900 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                      className="shrink-0 min-h-11 rounded-lg bg-rose-500 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50"
                     >
                       Add item
                     </button>
@@ -1061,7 +1057,6 @@ export default function ShoppingListPage() {
                 <div className="mt-2 flex min-h-0 flex-1 flex-col">
                   {showEmptyState ? (
                     <div className="flex flex-col items-center gap-4 overflow-y-auto text-center text-slate-500">
-                      <div className="text-6xl">🥕</div>
                       <p className="text-lg font-medium">No items yet.</p>
                       <p>
                         Add an item above or send items from a recipe.
@@ -1069,8 +1064,7 @@ export default function ShoppingListPage() {
                     </div>
                   ) : isSyncing && renderEmptyState ? (
                     <div className="flex flex-col items-center gap-4 overflow-y-auto text-center text-slate-500">
-                      <div className="text-6xl animate-pulse">🛒</div>
-                      <p className="text-lg font-medium">Syncing your list…</p>
+                      <p className="text-lg font-medium">Loading your list…</p>
                     </div>
                   ) : (
                     <>
@@ -1102,7 +1096,7 @@ export default function ShoppingListPage() {
           </section>
         </div>
         {isConfirmingClear && (
-          <div className="fixed inset-0 z-60 flex items-center justify-center px-4 py-6">
+          <div className="fixed inset-0 z-60 flex overflow-y-auto items-center-safe justify-center px-4 py-6">
             <button
               type="button"
               aria-label="Cancel clearing list"

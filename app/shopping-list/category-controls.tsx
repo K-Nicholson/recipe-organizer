@@ -9,21 +9,19 @@ const viewKey = "recipe-organizer-shopping-view";
 
 const orderKey = "recipe-organizer-category-order";
 
-const styles: Record<ShoppingCategory, { icon: string; colors: string }> = {
-  Produce: { icon: "🥬", colors: "bg-emerald-100 text-emerald-900" },
-  "Meat & Seafood": { icon: "🥩", colors: "bg-rose-100 text-rose-900" },
-  "Dairy & Eggs": { icon: "🥛", colors: "bg-indigo-100 text-indigo-900" },
-  Bakery: { icon: "🥖", colors: "bg-amber-100 text-amber-900" },
-  Pantry: { icon: "🥫", colors: "bg-orange-100 text-orange-900" },
-  Frozen: { icon: "❄️", colors: "bg-sky-100 text-sky-900" },
-  Other: { icon: "🛒", colors: "bg-slate-100 text-slate-800" },
+const categoryIcons: Record<ShoppingCategory, string> = {
+  Produce: "🥬",
+  "Meat & Seafood": "🥩",
+  "Dairy & Eggs": "🥛",
+  Bakery: "🥖",
+  Pantry: "🥫",
+  Frozen: "❄️",
+  Other: "🛒",
 };
 
 function CategoryLabel({ category }: { category: ShoppingCategory }) {
-  const { icon, colors } = styles[category];
   return (
-    <span className={`flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold ${colors}`}>
-      <span aria-hidden="true" className="text-lg">{icon}</span>
+    <span className="block rounded-xl bg-parchment px-3 py-2 text-sm font-semibold text-foreground">
       {category}
     </span>
   );
@@ -132,7 +130,7 @@ function SortableCategory({ category, index, moveCategory }: {
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform), transition }}
-      className={`relative flex items-center rounded-xl pr-1 ${styles[category].colors} ${isDragging ? "z-10 shadow-lg" : ""}`}
+      className={`relative flex items-center rounded-xl pr-1 bg-parchment text-foreground ${isDragging ? "z-10" : ""}`}
     >
       <button
         ref={setActivatorNodeRef}
@@ -180,7 +178,7 @@ export function ShoppingSortControls({ sensors, ...view }: ReturnType<typeof use
             type="button"
             aria-expanded={editing}
             onClick={() => setEditing(!editing)}
-            className="ml-auto rounded-xl bg-sky-50 px-2 py-2 text-xs font-semibold sm:px-3 sm:text-sm text-sky-800 hover:bg-sky-100"
+            className="ml-auto rounded-xl bg-parchment px-2 py-2 text-xs font-semibold sm:px-3 sm:text-sm text-foreground hover:bg-slate-200"
           >
             {editing ? "Done" : (
               <span>Reorder<span className="max-[359px]:sr-only"> categories</span></span>
@@ -209,8 +207,8 @@ export function CategoryPicker({ item, onChange }: {
 }) {
   const category = item.category ?? inferCategory(item.label);
   return (
-    <label className="relative flex h-10 w-7 max-[359px]:w-6 shrink-0 items-center justify-center gap-0.5 rounded-lg text-slate-500 hover:bg-slate-100 focus-within:ring-2 focus-within:ring-sky-400">
-      <span aria-hidden="true">{styles[category].icon}</span>
+    <label className="relative flex h-10 w-7 max-[359px]:w-6 shrink-0 items-center justify-center gap-0.5 rounded-lg text-slate-500 hover:bg-slate-100 focus-within:ring-2 focus-within:ring-foreground">
+      <span aria-hidden="true">{categoryIcons[category]}</span>
       <span aria-hidden="true" className="text-xs max-[359px]:hidden">⌄</span>
       <select
         title={category}

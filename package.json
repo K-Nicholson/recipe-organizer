@@ -15,6 +15,8 @@
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^7.0.2",
     "@dnd-kit/utilities": "^3.2.2",
+    "@fontsource-variable/dm-sans": "^6.0.2",
+    "@fontsource-variable/domine": "^6.0.2",
     "@prisma/adapter-pg": "^7.2.0",
     "@prisma/client": "^7.2.0",
     "@vercel/analytics": "^1.6.1",

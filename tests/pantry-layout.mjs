@@ -35,7 +35,7 @@ try {
   await page.getByRole("button", { name: "Sign in to use Pantry" }).waitFor();
   signedIn = true;
   await page.goto(url + "/shopping-list");
-  await page.getByText("Synced", { exact: true }).first().waitFor();
+  await page.getByRole("button", { name: /Active list/ }).waitFor();
   const pantry = page.getByRole("link", { name: "Pantry", exact: true });
   await pantry.click();
   await page.getByText("Cayenne", { exact: true }).waitFor();
@@ -59,7 +59,7 @@ try {
   await remove.click();
   await remove.waitFor({ state: "detached" });
   assert(!items.some(item => item.label === "Ginger"));
-  await page.getByRole("link", { name: /Shopping list/ }).click();
+  await page.getByRole("link", { name: /Shopping/ }).click();
   await page.getByRole("heading", { name: "Shopping list" }).waitFor();
   assert.equal(await page.getByText("Cayenne", { exact: true }).count(), 0);
   console.log("Pantry layout, navigation, guest state and controls passed");

@@ -37,7 +37,7 @@ const toneStyles: Record<ToastTone, string> = {
   success:
     "border-emerald-100 bg-emerald-50 text-emerald-700 shadow-emerald-100/80",
   info: "border-slate-200 bg-white text-slate-700 shadow-slate-200/80",
-  error: "border-rose-200 bg-rose-50 text-rose-700 shadow-rose-100/80",
+  error: "border-rose-200 bg-[#faeeee] text-rose-700 shadow-rose-100/80",
 };
 
 const ToastContext = createContext<ToastContextValue | null>(null);
@@ -114,7 +114,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div className="pointer-events-none fixed inset-x-0 bottom-4 z-[1200] flex justify-center px-4 sm:bottom-auto sm:top-6 sm:justify-end">
+      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--nav-space)+var(--keyboard,0px)+1rem)] z-[1200] flex justify-center px-4 md:bottom-auto md:top-6 md:justify-end">
         {active && (
           <div
             className={`pointer-events-auto flex min-w-0 max-w-sm flex-wrap items-center justify-end gap-3 rounded-2xl border px-4 py-3 text-sm font-semibold shadow-xl transition ${

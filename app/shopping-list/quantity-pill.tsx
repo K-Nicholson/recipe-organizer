@@ -87,7 +87,13 @@ function QuantityPill({ item, part, highlighted, onSave, onRemove }: Props) {
       const rect = anchor.getBoundingClientRect();
       const viewport = window.visualViewport;
       const top = viewport?.offsetTop ?? 0;
-      const bottom = top + (viewport?.height ?? window.innerHeight);
+      const nav = document.querySelector(".cookbook-nav");
+      const bottom = Math.min(
+        top + (viewport?.height ?? window.innerHeight),
+        nav && getComputedStyle(nav).position === "fixed"
+          ? nav.getBoundingClientRect().top
+          : window.innerHeight
+      );
       const gap = 8;
       const below = bottom - rect.bottom - 2 * gap;
       const above = rect.top - top - 2 * gap;
@@ -182,17 +188,17 @@ function QuantityPill({ item, part, highlighted, onSave, onRemove }: Props) {
         }
       }}>
       <div data-quantity-highlight-key={`${item.ownerId}::${item.storageKey}`}
-        className={`flex w-fit max-w-32 shrink-0 overflow-hidden max-[359px]:text-xs rounded-xl border border-slate-200 bg-white text-sm font-medium tabular-nums whitespace-nowrap ${highlighted ? "shopping-quantity-highlight" : ""}`}>
+        className={`flex w-fit max-w-32 shrink-0 overflow-hidden max-[359px]:text-xs rounded-xl border border-slate-200 text-quantity text-sm font-medium tabular-nums whitespace-nowrap ${highlighted ? "shopping-quantity-highlight" : ""}`}>
         <button type="button" onClick={edit} disabled={saving}
           title={display.amount !== current.amount ? unitSummary : undefined}
           aria-label={`Edit quantity and unit for ${label}, ${display.summary}`}
-          className="min-h-9 min-w-0 truncate pl-2 pr-0.5 max-[359px]:pl-1 hover:bg-rose-50 focus-visible:-outline-offset-2 pointer-coarse:min-h-10">
+          className="min-h-9 min-w-0 truncate pl-2 pr-0.5 max-[359px]:pl-1 hover:bg-parchment focus-visible:-outline-offset-2 pointer-coarse:min-h-10">
           {display.amount}
         </button>
         <button type="button" ref={trigger} disabled={saving}
           aria-label={`Unit options for ${label}, ${display.summary}`}
           aria-expanded={Boolean(open)}
-          className="flex min-h-9 min-w-0 items-center justify-center gap-0.5 pl-0.5 pr-1.5 max-[359px]:pr-1 hover:bg-rose-50 focus-visible:-outline-offset-2 aria-expanded:bg-rose-50 aria-expanded:text-rose-700 pointer-coarse:min-h-10"
+          className="flex min-h-9 min-w-0 items-center justify-center gap-0.5 pl-0.5 pr-1.5 max-[359px]:pr-1 hover:bg-parchment focus-visible:-outline-offset-2 aria-expanded:bg-parchment aria-expanded:text-foreground pointer-coarse:min-h-10"
           onClick={() => open ? close() : setOpen("menu")}>
           <span className="min-w-0 truncate">
             {item.quantities.length > 1 ? shortUnits[display.unitLabel] ?? display.unitLabel : display.unitLabel}

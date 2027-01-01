@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import "@fontsource-variable/dm-sans";
+import "@fontsource-variable/domine";
 import { Analytics } from "@vercel/analytics/next";
 import { ShoppingListProvider } from "@/components/shopping-list-context";
 import { AuthSessionProvider } from "@/components/session-provider";
@@ -7,16 +8,6 @@ import { ToastProvider } from "@/components/toast-provider";
 import { CollaborationUIProvider } from "@/components/collaboration-ui-context";
 import { SiteFooter } from "@/components/site-footer";
 import "./globals.css";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   title: "Recipe Organizer",
@@ -57,16 +48,15 @@ export const metadata: Metadata = {
     title: "Recipe Organizer",
   },
   other: {
-    "msapplication-TileColor": "#0f172a",
+    "msapplication-TileColor": "#fcf9f1",
   },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
-  themeColor: "#0f172a",
+  viewportFit: "cover",
+  themeColor: "#fcf9f1",
 };
 
 export default function RootLayout({
@@ -77,13 +67,13 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className="antialiased"
       >
         <AuthSessionProvider>
           <ToastProvider>
             <CollaborationUIProvider>
               <ShoppingListProvider>
-                <div className="flex min-h-screen flex-col">
+                <div className="flex min-h-dvh flex-col">
                   <div className="flex-1">{children}</div>
                   <SiteFooter />
                 </div>

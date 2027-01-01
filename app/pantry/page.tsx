@@ -82,11 +82,11 @@ export default function PantryPage() {
   }, [isAuthenticated, refreshPantry, showToast]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-sky-50 to-white px-3 pb-6 text-slate-900 sm:px-4">
+    <div className="min-h-dvh px-3 pb-6 text-slate-900 sm:px-4">
       <main className="mx-auto max-w-5xl space-y-3 pt-2 sm:pt-4">
-        <AppNav className="!p-3" />
-        <section className="mx-auto max-w-2xl rounded-3xl border border-slate-100 bg-white p-4 shadow-lg shadow-slate-200/50 sm:p-6">
-          <div className="flex items-center justify-between gap-2">
+        <AppNav />
+        <section className="mx-auto max-w-2xl p-4 sm:p-6">
+          <div className="flex items-center justify-between gap-2 rounded-xl bg-parchment px-3 py-2">
             <h1 className="text-2xl font-semibold">Pantry</h1>
             {isAuthenticated && (
               <button
@@ -107,7 +107,7 @@ export default function PantryPage() {
           ) : !isAuthenticated ? (
             <button
               type="button"
-              className="mt-5 min-h-11 rounded-xl bg-slate-900 px-4 text-sm font-semibold text-white"
+              className="mt-5 min-h-11 rounded-xl bg-rose-500 px-4 text-sm font-semibold text-white"
               onClick={() => void signIn("google")}
             >
               Sign in to use Pantry
@@ -130,7 +130,7 @@ export default function PantryPage() {
                 <button
                   type="submit"
                   disabled={isPantrySaving || !pantryDraft.trim()}
-                  className="min-h-11 rounded-xl bg-slate-900 px-4 text-sm font-semibold text-white disabled:opacity-60"
+                  className="min-h-11 rounded-xl bg-rose-500 px-4 text-sm font-semibold text-white disabled:opacity-60"
                 >
                   {isPantrySaving ? "Saving…" : "Add"}
                 </button>

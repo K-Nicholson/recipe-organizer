@@ -66,7 +66,7 @@ export function CollaborationInviteDialog({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 px-4 py-6">
+    <div className="fixed inset-0 z-50 flex overflow-y-auto items-center-safe justify-center bg-slate-900/40 px-4 py-6">
       <div
         role="dialog"
         aria-modal="true"

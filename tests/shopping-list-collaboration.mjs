@@ -30,7 +30,7 @@ async function openList(id) {
   );
   await page.goto(url + "/shopping-list");
   await initialRead;
-  await page.getByText("Synced", { exact: true }).first().waitFor();
+  await page.getByRole("button", { name: /Active list/ }).waitFor();
   if (id === guest) {
     await page.getByText("Your list", { exact: true }).first().click();
     await page.getByText("Shared list", { exact: true }).last().click();

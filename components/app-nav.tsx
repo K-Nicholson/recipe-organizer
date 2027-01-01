@@ -3,15 +3,17 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signIn, signOut, useSession } from "next-auth/react";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useShoppingList } from "@/components/shopping-list-context";
 import { useCollaborationUI } from "@/components/collaboration-ui-context";
 
-type AppNavProps = {
-  className?: string;
-};
+const destinations = [
+  { label: "Recipes", href: "/", path: "M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15" },
+  { label: "Shopping", href: "/shopping-list", path: "M2 3h3l3 13h11l3-9H6M10 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0M19 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0" },
+  { label: "Pantry", href: "/pantry", path: "M6 3h12v3H6zM7 6v2l-2 3v8q0 2 2 2h10q2 0 2-2v-8l-2-3V6M5 12h14M5 17h14" },
+];
 
-export function AppNav({ className = "" }: AppNavProps) {
+export function AppNav() {
   const { data: session, status } = useSession();
   const isAuthenticated = status === "authenticated";
   const isSessionLoading = status === "loading";
@@ -33,7 +35,7 @@ export function AppNav({ className = "" }: AppNavProps) {
     openRosterDialog,
   } = useCollaborationUI();
   const [isListMenuOpen, setIsListMenuOpen] = useState(false);
-  const [isNavMenuOpen, setIsNavMenuOpen] = useState(false);
+  const menu = useRef<HTMLDialogElement>(null);
   const [isEditingListName, setIsEditingListName] = useState(false);
   const [listNameDraft, setListNameDraft] = useState("");
   const [isSavingListName, setIsSavingListName] = useState(false);
@@ -117,57 +119,21 @@ export function AppNav({ className = "" }: AppNavProps) {
     }
   }, [canRenameActiveList]);
 
-  const connectionLabel = useMemo(() => {
-    if (!isAuthenticated) {
-      return "Local";
-    }
-    if (isOnline === false) {
-      return "Offline";
-    }
-    return "Synced";
-  }, [isAuthenticated, isOnline]);
-
-  const navLinks = useMemo(() => {
-    const shoppingLabel = hasLoadedStoredSelection
-      ? `Shopping list (${totalItems})`
-      : "Shopping list (—)";
-    return [
-      { label: "Recipes", href: "/", show: true },
-      {
-        label: shoppingLabel,
-        href: "/shopping-list",
-        show: true,
-      },
-      { label: "Pantry", href: "/pantry", show: true },
-      { label: "Admin whitelist", href: "/whitelist", show: isAdmin },
-    ].filter((item) => item.show);
-  }, [hasLoadedStoredSelection, isAdmin, totalItems]);
-
-  const isRouteActive = (href: string) => {
-    if (!pathname) return false;
-    if (href === "/") {
-      return pathname === "/";
-    }
-    return pathname.startsWith(href);
-  };
-
   useEffect(() => {
-    if (!isListMenuOpen) {
-      return;
-    }
-    const handleClick = (event: MouseEvent) => {
-      const target = event.target;
-      if (!(target instanceof Element)) {
-        return;
-      }
-      if (target.closest('[data-list-menu-root="true"]')) {
-        return;
-      }
-      setIsListMenuOpen(false);
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    const root = document.documentElement;
+    const resize = () => {
+      const keyboard = window.innerHeight - viewport.height;
+      root.style.setProperty("--keyboard", keyboard > 100 && viewport.scale === 1 ? keyboard + "px" : "0px");
     };
-    document.addEventListener("mousedown", handleClick);
-    return () => document.removeEventListener("mousedown", handleClick);
-  }, [isListMenuOpen]);
+    viewport.addEventListener("resize", resize);
+    resize();
+    return () => {
+      viewport.removeEventListener("resize", resize);
+      root.style.removeProperty("--keyboard");
+    };
+  }, []);
 
   useEffect(() => {
     if (!isListMenuOpen) {
@@ -180,7 +146,7 @@ export function AppNav({ className = "" }: AppNavProps) {
     if (!currentUserId || !activeShoppingList) {
       return;
     }
-    setIsListMenuOpen(false);
+    menu.current?.close();
     openInviteDialog({
       resourceType: "SHOPPING_LIST",
       resourceId: currentUserId,
@@ -194,7 +160,7 @@ export function AppNav({ className = "" }: AppNavProps) {
     if (!currentUserId || !activeShoppingList) {
       return;
     }
-    setIsListMenuOpen(false);
+    menu.current?.close();
     openRosterDialog({
       title: `${activeShoppingList.ownerLabel}'s list`,
       collaborators: shoppingListCollaborators,
@@ -243,20 +209,20 @@ export function AppNav({ className = "" }: AppNavProps) {
                 }`}
           </p>
           {canRenameActiveList && (
-            <div className="mt-3 rounded-2xl border border-slate-100 bg-white/80 p-3 text-xs text-slate-600">
+            <div className="mt-3">
               {isEditingListName ? (
                 <form className="space-y-2" onSubmit={handleListRenameSubmit}>
-                  <label className="flex flex-col gap-1 text-[10px] font-semibold uppercase tracking-[0.3em] text-slate-400">
+                  <label className="flex flex-col gap-1 text-sm font-semibold text-slate-400">
                     List name
                     <input
                       value={listNameDraft}
                       onChange={(event) => setListNameDraft(event.target.value)}
-                      className="rounded-xl border border-slate-200 bg-white/90 px-3 py-2 text-xs font-semibold tracking-[0.1em] text-slate-700 outline-none transition focus:border-rose-400 focus:ring-2 focus:ring-rose-100"
+                      className="rounded-xl border border-slate-200 bg-white/90 px-3 py-2 text-base text-slate-700 outline-none transition focus:border-rose-400 focus:ring-2 focus:ring-rose-100"
                       disabled={isSavingListName}
                     />
                   </label>
                   {listNameError && (
-                    <p className="text-[11px] font-semibold text-rose-500">
+                    <p className="text-sm font-semibold text-rose-500">
                       {listNameError}
                     </p>
                   )}
@@ -268,14 +234,14 @@ export function AppNav({ className = "" }: AppNavProps) {
                         setListNameError(null);
                         setListNameDraft(activeShoppingList.ownerLabel);
                       }}
-                      className="rounded-full border border-slate-200 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.3em] text-slate-500"
+                      className="rounded-lg border border-slate-200 px-3 py-1 text-sm font-semibold text-slate-500"
                       disabled={isSavingListName}
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
-                      className="rounded-full bg-slate-900 px-4 py-1 text-[10px] font-semibold uppercase tracking-[0.3em] text-white disabled:opacity-60"
+                      className="rounded-lg bg-slate-900 px-4 py-1 text-sm font-semibold text-white disabled:opacity-60"
                       disabled={isSavingListName}
                     >
                       {isSavingListName ? "Saving…" : "Save"}
@@ -289,7 +255,7 @@ export function AppNav({ className = "" }: AppNavProps) {
                     setListNameError(null);
                     setIsEditingListName(true);
                   }}
-                  className="w-full rounded-full border border-slate-200 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.3em] text-slate-600 transition hover:border-slate-300"
+                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 transition hover:border-slate-300"
                 >
                   Rename list
                 </button>
@@ -311,9 +277,10 @@ export function AppNav({ className = "" }: AppNavProps) {
                 type="button"
                 onClick={() => {
                   selectList(list.ownerId);
-                  setIsListMenuOpen(false);
+                  menu.current?.close();
                 }}
-                className={`rounded-2xl border px-3 py-2 text-left text-xs font-semibold uppercase tracking-[0.2em] transition ${
+                aria-pressed={isSelected}
+                className={`rounded-lg border px-3 py-2 text-left text-sm font-semibold transition ${
                   isSelected
                     ? "border-slate-900 bg-slate-900 text-white"
                     : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
@@ -331,7 +298,7 @@ export function AppNav({ className = "" }: AppNavProps) {
             type="button"
             onClick={handleViewCollaborators}
             disabled={isCollaborationsLoading}
-            className={`rounded-2xl border px-3 py-2 text-xs font-semibold uppercase tracking-[0.25em] transition ${
+            className={`rounded-lg border px-3 py-2 text-sm font-semibold transition ${
               isCollaborationsLoading
                 ? "border-slate-200 text-slate-400"
                 : "border-slate-200 text-slate-600 hover:border-slate-300"
@@ -342,7 +309,7 @@ export function AppNav({ className = "" }: AppNavProps) {
           <button
             type="button"
             onClick={handleInviteClick}
-            className="rounded-2xl bg-rose-500 px-3 py-2 text-xs font-semibold uppercase tracking-[0.3em] text-white shadow-lg shadow-rose-200/80 transition hover:scale-[1.01]"
+            className="rounded-lg bg-rose-500 px-3 py-2 text-sm font-semibold text-white"
           >
             Invite
           </button>
@@ -354,200 +321,80 @@ export function AppNav({ className = "" }: AppNavProps) {
   const canShowListControls =
     hasLoadedStoredSelection && isAuthenticated && lists.length > 0;
 
-  const navZClass = canShowListControls && isListMenuOpen ? "z-30" : "z-50";
-
   return (
-    <>
-      <header
-        className={`relative ${navZClass} rounded-3xl border border-white/60 bg-white/90 p-5 shadow-xl shadow-rose-100/50 backdrop-blur ${className}`}
+    <header className="cookbook-header">
+      {canShowListControls ? (
+        <button
+          className="active-list"
+          aria-haspopup="dialog"
+          onClick={() => {
+            setIsListMenuOpen(true);
+            menu.current?.showModal();
+          }}
+        >
+          <span className="min-w-0 text-left">
+            <span className="block text-xs text-slate-500">Active list</span>
+            <span className="block truncate">{shoppingListDestinationLabel}</span>
+          </span>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg>
+        </button>
+      ) : (
+        <span className="cookbook-title">Recipe Organizer</span>
+      )}
+      {isOnline === false && <span role="status" className="text-sm text-rose-600">Offline</span>}
+      <nav aria-label="Main" className="cookbook-nav">
+        {destinations.map(({ label, href, path }) => (
+          <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined}>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d={path} /></svg>
+            <span>
+              {label}
+              {href === "/shopping-list" && hasLoadedStoredSelection && totalItems > 0
+                ? ` (${totalItems})`
+                : ""}
+            </span>
+          </Link>
+        ))}
+      </nav>
+      <button aria-haspopup="dialog" onClick={() => menu.current?.showModal()}>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18" /></svg>
+        Menu
+      </button>
+      <dialog
+        ref={menu}
+        className="cookbook-menu"
+        aria-labelledby="menu-heading"
+        onClose={() => setIsListMenuOpen(false)}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) menu.current?.close();
+        }}
       >
-        <nav className="flex flex-wrap items-center justify-between gap-3 text-sm">
-          <div className="flex min-w-0 max-w-full items-center gap-2 [overflow-wrap:anywhere] max-md:flex-1 sm:gap-4">
-            <div className="flex flex-col leading-tight">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.35em] text-rose-500">
-                Recipe Organizer
-              </p>
-              <p className="text-base font-semibold text-slate-900">
-                {isAuthenticated ? accountLabel : "Guest mode"}
-              </p>
-              <span className="text-[10px] font-semibold uppercase tracking-[0.35em] text-emerald-500">
-                {connectionLabel}
-              </span>
-            </div>
-            {canShowListControls && (
-              <div className="relative min-w-0" data-list-menu-root="true">
-                <button
-                  type="button"
-                  aria-haspopup="menu"
-                  aria-expanded={isListMenuOpen}
-                  onClick={() => setIsListMenuOpen((current) => !current)}
-                  className="inline-flex max-w-full items-center gap-2 rounded-xl border border-slate-200 bg-white/70 px-3 py-2 text-left font-semibold text-slate-700 shadow-inner shadow-white/60 transition hover:border-slate-300"
-                >
-                  <span className="flex flex-col leading-tight">
-                    <span className="text-[9px] font-semibold uppercase tracking-[0.35em] text-slate-400">
-                      Active list
-                    </span>
-                    <span className="text-slate-900">
-                      {shoppingListDestinationLabel}
-                    </span>
-                  </span>
-                  <svg
-                    className={`h-4 w-4 text-slate-500 transition ${
-                      isListMenuOpen ? "rotate-180" : ""
-                    }`}
-                    viewBox="0 0 20 20"
-                    fill="currentColor"
-                    aria-hidden="true"
-                  >
-                    <path d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 10.585l3.71-3.355a.75.75 0 0 1 1.02 1.1l-4.23 3.83a.75.75 0 0 1-1.02 0l-4.23-3.83a.75.75 0 0 1 .02-1.1z" />
-                  </svg>
-                </button>
-                {isListMenuOpen && (
-                  <div className="absolute left-auto right-0 z-50 mt-3 hidden w-[min(18rem,calc(100vw-2rem))] origin-top-right rounded-3xl border border-slate-100 bg-white/95 p-4 text-sm text-slate-600 shadow-2xl shadow-slate-200/80 sm:left-0 sm:right-auto sm:block sm:origin-top-left sm:w-72">
-                    {renderListMenuContent()}
-                  </div>
-                )}
-              </div>
-            )}
+        <div className="p-5">
+          <div className="mb-3 flex items-center justify-between border-b border-slate-200">
+            <h2 id="menu-heading" className="text-lg">{isListMenuOpen ? "Active list" : "Account"}</h2>
+            <button onClick={() => menu.current?.close()}>Close</button>
           </div>
-          <div className="flex flex-wrap items-center justify-end gap-3 md:flex-1">
-            <div className="hidden flex-wrap items-center gap-5 md:flex">
-              {navLinks.map((item) => {
-                const active = isRouteActive(item.href);
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={`text-sm font-semibold transition ${
-                      active
-                        ? "text-slate-900 underline decoration-2 decoration-rose-400"
-                        : "text-slate-500 hover:text-slate-900"
-                    }`}
-                    aria-current={active ? "page" : undefined}
-                  >
-                    {item.label}
-                  </Link>
-                );
-              })}
+          {isListMenuOpen ? renderListMenuContent() : (
+            <div className="grid gap-2">
+              <p className="font-semibold">{isAuthenticated ? accountLabel : "Guest mode"}</p>
+              {isAuthenticated && session?.user?.email !== accountLabel && (
+                <p className="text-slate-500">{session?.user?.email}</p>
+              )}
+              {isAdmin && <Link href="/whitelist" onClick={() => menu.current?.close()}>Admin whitelist</Link>}
               <button
-                type="button"
+                className="rounded-lg bg-rose-500 px-4 text-white"
                 disabled={isSessionLoading}
                 onClick={() => {
-                  if (isAuthenticated) {
-                    void signOut();
-                  } else {
-                    void signIn("google");
-                  }
+                  menu.current?.close();
+                  if (isAuthenticated) void signOut();
+                  else void signIn("google");
                 }}
-                className="text-sm font-semibold text-slate-600 transition hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-70"
               >
                 {isAuthenticated ? "Sign out" : "Sign in with Google"}
               </button>
             </div>
-            <button
-              type="button"
-              className="inline-flex items-center justify-center rounded-full border border-slate-200 bg-white/80 p-2 text-slate-600 shadow-inner shadow-white/70 transition hover:border-slate-300 md:hidden"
-              onClick={() => setIsNavMenuOpen((current) => !current)}
-              aria-expanded={isNavMenuOpen}
-              aria-controls="nav-quick-actions"
-              aria-label={
-                isNavMenuOpen ? "Close navigation menu" : "Open navigation menu"
-              }
-              title={isNavMenuOpen ? "Close" : "Menu"}
-            >
-              <span className="sr-only">
-                {isNavMenuOpen ? "Close menu" : "Open menu"}
-              </span>
-              <span
-                aria-hidden="true"
-                className="flex flex-col items-center gap-1"
-              >
-                <span className="h-1 w-1 rounded-full bg-current" />
-                <span className="h-1 w-1 rounded-full bg-current" />
-                <span className="h-1 w-1 rounded-full bg-current" />
-              </span>
-            </button>
-          </div>
-          <div className="flex w-full items-stretch rounded-2xl bg-slate-100 p-1 md:hidden">
-            {navLinks.filter((item) => item.href !== "/whitelist").map((item) => {
-              const active = isRouteActive(item.href);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  aria-current={active ? "page" : undefined}
-                  className={`flex min-h-11 flex-auto items-center justify-center rounded-xl px-1 text-center text-xs font-semibold sm:text-sm ${
-                    active ? "bg-white text-rose-700 shadow-sm" : "text-slate-600"
-                  }`}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
-          </div>
-        </nav>
-        {isNavMenuOpen && (
-          <div
-            id="nav-quick-actions"
-            className="mt-3 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white/95 p-4 text-sm text-slate-700 md:hidden"
-          >
-            {isAdmin && (
-              <Link href="/whitelist" onClick={() => setIsNavMenuOpen(false)}
-                className="text-base font-semibold text-slate-700">
-                Admin whitelist
-              </Link>
-            )}
-            <p className="text-xs text-slate-500">
-              {isAuthenticated
-                ? "Recipes and lists back up automatically across your devices."
-                : "We will sync this library across devices when you sign in."}
-            </p>
-            <button
-              type="button"
-              disabled={isSessionLoading}
-              onClick={() => {
-                if (isAuthenticated) {
-                  void signOut();
-                } else {
-                  void signIn("google");
-                }
-                setIsNavMenuOpen(false);
-              }}
-              className="text-sm font-semibold text-slate-600 transition hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-70"
-            >
-              {isAuthenticated ? "Sign out" : "Sign in with Google"}
-            </button>
-          </div>
-        )}
-      </header>
-      {canShowListControls && isListMenuOpen && (
-        <div className="fixed inset-0 z-60 flex items-center justify-center px-4 py-6 sm:hidden">
-          <div
-            role="presentation"
-            aria-label="Close active list menu"
-            className="absolute inset-0 z-0 cursor-pointer bg-slate-900/60 backdrop-blur-sm"
-            onClick={() => setIsListMenuOpen(false)}
-          />
-          <div
-            className="relative z-10 w-full max-w-md rounded-3xl border border-white/60 bg-white/95 p-5 text-sm text-slate-600 shadow-2xl shadow-slate-200/80"
-            data-list-menu-root="true"
-          >
-            <div className="flex items-center justify-between gap-3">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.35em] text-slate-400">
-                Active list
-              </p>
-              <button
-                type="button"
-                onClick={() => setIsListMenuOpen(false)}
-                className="rounded-full border border-slate-200 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.3em] text-slate-500"
-              >
-                Close
-              </button>
-            </div>
-            <div className="mt-3 space-y-4">{renderListMenuContent()}</div>
-          </div>
+          )}
         </div>
-      )}
-    </>
+      </dialog>
+    </header>
   );
 }
